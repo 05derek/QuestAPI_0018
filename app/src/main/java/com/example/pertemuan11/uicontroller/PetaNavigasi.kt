@@ -27,6 +27,12 @@ fun HostNavigasi(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
+    val kembaliKeHome: () -> Unit = {
+        navController.navigate(DestinasiHome.route) {
+            popUpTo(DestinasiHome.route) { inclusive = true }
+        }
+    }
+
     NavHost(navController = navController, startDestination = DestinasiHome.route, modifier = modifier) {
         composable(DestinasiHome.route) {
             HomeScreen(
@@ -35,7 +41,7 @@ fun HostNavigasi(
             )
         }
         composable(DestinasiEntry.route) {
-            EntrySiswaScreen(navigateBack = { navController.navigate(DestinasiHome.route) })
+            EntrySiswaScreen(navigateBack = kembaliKeHome)
         }
         composable(
             route = DestinasiDetail.routeWithArgs,
@@ -45,7 +51,7 @@ fun HostNavigasi(
         ) {
             DetailSiswaScreen(
                 navigateToEditItem = { navController.navigate("${DestinasiEdit.route}/$it") },
-                navigateBack = { navController.navigate(DestinasiHome.route) }
+                navigateBack = kembaliKeHome
             )
         }
         composable(
@@ -55,7 +61,7 @@ fun HostNavigasi(
             })
         ) {
             EditSiswaScreen(
-                navigateBack = { navController.navigate(DestinasiHome.route) },
+                navigateBack = kembaliKeHome,
                 onNavigateUp = { navController.navigateUp() }
             )
         }
