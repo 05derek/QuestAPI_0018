@@ -1,5 +1,6 @@
 package com.example.pertemuan11.view
 
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -78,12 +80,16 @@ fun DetailSiswaScreen(
         modifier = modifier
     ) { innerPadding ->
         val coroutineScope = rememberCoroutineScope()
+        val context = LocalContext.current
         BodyDetailDataSiswa(
             statusUIDetail = viewModel.statusUIDetail,
             onDelete = {
                 coroutineScope.launch {
-                    viewModel.hapusSatuSiswa()
-                    navigateBack()
+                    if (viewModel.hapusSatuSiswa()) {
+                        navigateBack()
+                    } else {
+                        Toast.makeText(context, "Gagal menghapus data di server", Toast.LENGTH_SHORT).show()
+                    }
                 }
             },
             modifier = Modifier

@@ -1,11 +1,13 @@
 package com.example.pertemuan11.view
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pertemuan11.uicontroller.route.DestinasiEdit
@@ -32,13 +34,17 @@ fun EditSiswaScreen(
         modifier = modifier
     ) { innerPadding ->
         val coroutineScope = rememberCoroutineScope()
+        val context = LocalContext.current
         EntrySiswaBody(
             uiStateSiswa = viewModel.uiStateSiswa,
             onSiswaValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    viewModel.editSatuSiswa()
-                    navigateBack()
+                    if (viewModel.editSatuSiswa()) {
+                        navigateBack()
+                    } else {
+                        Toast.makeText(context, "Gagal memperbarui data di server", Toast.LENGTH_SHORT).show()
+                    }
                 }
             },
             modifier = Modifier.padding(innerPadding)

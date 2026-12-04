@@ -27,18 +27,20 @@ class EntryViewModel(private val repositoryDataSiswa: RepositoryDataSiswa): View
     }
 
     /* Fungsi untuk menyimpan data yang di-entry */
-    suspend fun addSiswa() {
-        if (validasiInput()) {
-            try {
-                val sip: Response<Void> = repositoryDataSiswa.postDataSiswa(uiStateSiswa.detailSiswa.toDataSiswa())
-                if (sip.isSuccessful) {
-                    println("Sukses Tambah Data : ${sip.message()}")
-                } else {
-                    println("Gagal tambah data : ${sip.errorBody()?.string()}")
-                }
-            } catch (e: Exception) {
-                println("Gagal konek ke server : ${e.message}")
+    suspend fun addSiswa(): Boolean {
+        if (!validasiInput()) return false
+        return try {
+            val sip: Response<Void> = repositoryDataSiswa.postDataSiswa(uiStateSiswa.detailSiswa.toDataSiswa())
+            if (sip.isSuccessful) {
+                println("Sukses Tambah Data : ${sip.message()}")
+                true
+            } else {
+                println("Gagal tambah data : ${sip.errorBody()?.string()}")
+                false
             }
+        } catch (e: Exception) {
+            println("Gagal konek ke server : ${e.message}")
+            false
         }
     }
 }
