@@ -8,10 +8,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pertemuan11.modeldata.DetailSiswa
 import com.example.pertemuan11.modeldata.UIStateSiswa
+import com.example.pertemuan11.modeldata.toDataSiswa
 import com.example.pertemuan11.modeldata.toUiStateSiswa
 import com.example.pertemuan11.repositori.RepositoryDataSiswa
 import com.example.pertemuan11.uicontroller.route.DestinasiEdit
 import kotlinx.coroutines.launch
+import retrofit2.Response
 
 class EditViewModel(
     savedStateHandle: SavedStateHandle,
@@ -41,6 +43,24 @@ class EditViewModel(
     private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean {
         return with(uiState) {
             nama.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
+        }
+    }
+
+    suspend fun editSatuSiswa(): Boolean {
+        if (!validasiInput(uiStateSiswa.detailSiswa)) return false
+        return try {
+            val call: Response<Void> =
+                repositoryDataSiswa.editSatuSiswa(idSiswa, uiStateSiswa.detailSiswa.toDataSiswa())
+            if (call.isSuccessful) {
+                println("Update Sukses : ${call.message()}")
+                true
+            } else {
+                println("Update Error : ${call.errorBody()?.string()}")
+                false
+            }
+        } catch (e: Exception) {
+            println("Gagal konek ke server saat update : ${e.message}")
+            false
         }
     }
 }
